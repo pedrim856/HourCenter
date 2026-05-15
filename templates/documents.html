@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-anim"></div>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Documentos</div>
+    <div class="page-subtitle">{{ documents.count }} documento(s) anexado(s)</div>
+  </div>
+</div>
+
+{% if documents %}
+<div class="docs-grid">
+  {% for doc in documents %}
+  <div class="doc-card">
+    <div class="doc-icon">{{ doc.icon }}</div>
+    <div class="doc-name">{{ doc.name }}</div>
+    <div class="doc-activity">📌 {{ doc.activity.title }}</div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span class="tag tag-year">{{ doc.activity.year }}° Ano</span>
+      {% if doc.uploaded_at %}<span style="font-size:11px;color:var(--text-muted)">{{ doc.uploaded_at|date:"d/m/Y" }}</span>{% endif %}
+    </div>
+    <div class="doc-size">{{ doc.size_display }}</div>
+    <div class="doc-actions">
+      <a href="{% url 'document_view' doc.pk %}" target="_blank" class="btn btn-primary btn-xs">Visualizar</a>
+      <form method="post" action="{% url 'document_delete' doc.pk %}"
+        onsubmit="return confirm('Excluir o documento {{ doc.name|escapejs }}?')">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-xs">Excluir</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-state-icon">📂</div>
+  <div class="empty-state-text">Nenhum documento anexado</div>
+  <div class="empty-state-sub">
+    Ao <a href="{% url 'activity_add' %}" style="color:var(--accent-2)">adicionar atividades</a>,
+    você pode anexar comprovantes em PDF ou imagem
+  </div>
+</div>
+{% endif %}
+{% endblock %}

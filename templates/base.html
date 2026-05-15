@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>HourCenter — Horas Complementares</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body{% if profile and profile.conquest_mode %} class="mode-conquista"{% endif %}>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="particles" id="particles"></div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div class="logo-text-wrap">
+        <span class="logo-text">HourCenter</span>
+        {% if profile and profile.conquest_mode %}<span class="logo-sub">✨ MODO CONQUISTA</span>{% endif %}
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{% url 'dashboard' %}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'activities' %}" class="nav-item {% if active_page == 'activities' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+          <span class="nav-label">Atividades</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'documents' %}" class="nav-item {% if active_page == 'documents' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+          <span class="nav-label">Documentos</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'achievements' %}" class="nav-item {% if active_page == 'achievements' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+          <span class="nav-label">Conquistas</span>
+          {% if unlocked_count < achievement_total %}
+          <span class="nav-badge">{{ unlocked_count }}/{{ achievement_total }}</span>
+          {% endif %}
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'history' %}" class="nav-item {% if active_page == 'history' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <span class="nav-label">Histórico</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'settings' %}" class="nav-item {% if active_page == 'settings' %}active{% endif %}">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>
+          <span class="nav-label">Configurações</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-total">
+        <span class="total-label">Total</span>
+        <span class="total-value">{{ total_hours|floatformat:1 }}h</span>
+        <span class="total-goal">/ {{ total_goal }}h</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <div id="page-container">
+
+      <!-- Django messages as toasts -->
+      {% if messages %}
+      <script>
+        window.djangoMessages = [{% for msg in messages %}{"msg":"{{ msg.message|escapejs }}","tags":"{{ msg.extra_tags }}"}{% if not forloop.last %},{% endif %}{% endfor %}];
+      </script>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- FAB -->
+  <a href="{% url 'activity_add' %}" class="fab" title="Adicionar Atividade">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </a>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Conquest overlay -->
+  {% if show_conquest_overlay %}
+  <div class="conquest-overlay open" id="conquest-overlay">
+    <div class="conquest-content">
+      <div class="conquest-icon">🏆</div>
+      <h1 class="conquest-title">MODO CONQUISTA DESBLOQUEADO!</h1>
+      <p class="conquest-sub">Você atingiu 120 horas complementares!</p>
+      <p class="conquest-desc">Continue acumulando horas para novas conquistas. O limite agora é o céu!</p>
+      <button class="btn-conquest-close" onclick="closeConquestOverlay()">Entrar no Modo Conquista ✨</button>
+    </div>
+  </div>
+  {% endif %}
+
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

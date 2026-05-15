@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-anim"></div>
+
+<script>
+  window.dashboardData = {total: {{ total|floatformat:2 }}, pct: {{ pct|floatformat:2 }}};
+  window.showConquestOverlay = {% if show_conquest_overlay %}true{% else %}false{% endif %};
+</script>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">
+      {% if profile and profile.name %}Olá, {{ profile.name }}! 👋{% else %}Bem-vindo ao HourCenter! 👋{% endif %}
+    </div>
+    <div class="page-subtitle">Acompanhe seu progresso de horas complementares</div>
+  </div>
+  <div class="page-actions">
+    {% if total >= 120 %}
+      <span class="badge badge-green">{% if profile.conquest_mode %}✨ Modo Conquista Ativo{% else %}🎓 Meta concluída!{% endif %}</span>
+    {% else %}
+      <span class="badge badge-purple">Faltam {{ total_goal|floatformat:0|add:"0" }}h... faltam {{ total|floatformat:1 }}h cursadas</span>
+    {% endif %}
+    <a href="{% url 'activity_add' %}" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nova Atividade
+    </a>
+  </div>
+</div>
+
+<!-- Progress ring card -->
+<div class="card card-glow" style="margin-bottom:20px">
+  <div class="card-title">Progresso Geral</div>
+  <div class="progress-ring-wrap">
+    <svg class="progress-ring-svg" width="220" height="220" viewBox="0 0 220 220">
+      <defs>
+        <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#7c3aed"/>
+          <stop offset="50%" stop-color="#a855f7"/>
+          <stop offset="100%" stop-color="#c084fc"/>
+        </linearGradient>
+        <linearGradient id="ring-gradient-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#d4af37"/>
+          <stop offset="50%" stop-color="#ffd700"/>
+          <stop offset="100%" stop-color="#ffe66d"/>
+        </linearGradient>
+      </defs>
+      <circle class="ring-bg" cx="110" cy="110" r="90" stroke-width="16"/>
+      <circle class="ring-fill" id="ring-circle" cx="110" cy="110" r="90" stroke-width="16"
+        stroke="url(#{% if profile.conquest_mode %}ring-gradient-gold{% else %}ring-gradient{% endif %})"
+        stroke-dasharray="565.49"
+        stroke-dashoffset="565.49"
+        transform="rotate(-90 110 110)"/>
+      <text x="110" y="102" text-anchor="middle" font-family="Inter, sans-serif">
+        <tspan id="ring-pct-text" font-size="28" font-weight="900" fill="var(--text-primary)">0%</tspan>
+      </text>
+      <text x="110" y="126" text-anchor="middle" font-size="12" fill="var(--text-muted)" font-family="Inter, sans-serif">completo</text>
+    </svg>
+
+    <div class="ring-info">
+      <div style="display:flex;align-items:baseline;gap:4px;flex-wrap:wrap">
+        <span class="ring-main-hours" id="ring-hours-text">0</span>
+        <span class="ring-main-goal">/ {{ total_goal }}h</span>
+      </div>
+      <div class="ring-main-label">horas complementares acumuladas</div>
+      <div class="ring-progress-bar" style="margin-top:20px">
+        <div class="ring-progress-fill" id="ring-bar" style="width:0%"></div>
+      </div>
+      <div class="year-bars">
+        {% for y, h in year_hours.items %}
+        <div class="year-bar-item">
+          <span class="year-bar-label">{{ y }}° Ano</span>
+          <div class="year-bar-track">
+            <div class="year-bar-fill" style="width:{% widthratio h 40 100 %}%;background:{% if y == 1 %}#8b5cf6{% elif y == 2 %}#a855f7{% else %}#c084fc{% endif %}"></div>
+          </div>
+          <span class="year-bar-val">{{ h|floatformat:1 }}h</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stat cards -->
+<div class="grid-4" style="margin-bottom:20px">
+  <div class="card stat-card">
+    <div class="stat-icon" style="background:#8b5cf622;color:#8b5cf6">📊</div>
+    <div class="stat-value" style="color:#8b5cf6">{{ activity_count }}</div>
+    <div class="stat-label">Atividades</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon" style="background:#a855f722;color:#a855f7">📅</div>
+    <div class="stat-value" style="color:#a855f7">{{ year_hours|dictsort:"0"|last|last|floatformat:1 }}h</div>
+    <div class="stat-label">{% if profile %}{{ profile.current_year }}° Ano{% else %}Este Ano{% endif %}</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon" style="background:#f59e0b22;color:#f59e0b">🏆</div>
+    <div class="stat-value" style="color:#f59e0b">{{ unlocked_count }}/{{ achievement_total }}</div>
+    <div class="stat-label">Conquistas</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-icon" style="background:#10b98122;color:#10b981">📎</div>
+    <div class="stat-value" style="color:#10b981">{{ doc_count }}</div>
+    <div class="stat-label">Documentos</div>
+  </div>
+</div>
+
+<!-- Category + Recent -->
+<div class="two-col">
+  <div class="card">
+    <div class="card-title">Atividades por Categoria</div>
+    {% if cats_with_hours %}
+    <div class="cat-list">
+      {% for cat in cats_with_hours %}
+      <div class="cat-item">
+        <div class="cat-header">
+          <span class="cat-name">
+            <span class="cat-dot" style="background:{{ cat.color }}"></span>
+            {{ cat.icon }} {{ cat.name }}
+          </span>
+          <span class="cat-hours">{{ cat.hours|floatformat:1 }}h</span>
+        </div>
+        <div class="cat-bar-track">
+          <div class="cat-bar-fill" style="width:{{ cat.pct|floatformat:0 }}%;background:{{ cat.color }}"></div>
+        </div>
+        {% if cat.limit_per_year %}
+        <div class="cat-limit">Limite: {{ cat.limit_per_year }}h/ano</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:32px 20px">
+      <div class="empty-state-icon">📊</div>
+      <div class="empty-state-text">Nenhuma atividade ainda</div>
+      <div class="empty-state-sub">Adicione atividades para ver o breakdown</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Atividades Recentes</div>
+    {% if recent %}
+    <div class="activity-list">
+      {% for act in recent %}
+      <div class="activity-item">
+        <div class="activity-icon-wrap" style="background:{{ act.category_data.color }}22">
+          <span style="font-size:20px">{{ act.category_data.icon }}</span>
+        </div>
+        <div class="activity-info">
+          <div class="activity-title">{{ act.title }}</div>
+          <div class="activity-meta">
+            <span>{{ act.category_data.name }}</span>
+            <span class="tag tag-year">{{ act.year }}° Ano</span>
+            {% if act.date %}<span>{{ act.date|date:"d/m/Y" }}</span>{% endif %}
+            {% if act.doc_count %}<span class="has-doc"><span class="has-doc-icon">📎</span> {{ act.doc_count }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="activity-hours">+{{ act.hours|floatformat:1 }}h</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:32px 20px">
+      <div class="empty-state-icon">📋</div>
+      <div class="empty-state-text">Nenhuma atividade</div>
+      <div class="empty-state-sub"><a href="{% url 'activity_add' %}" style="color:var(--accent-2)">Clique aqui para adicionar</a></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recent achievements -->
+{% if unlocked_recent %}
+<div class="card section-gap">
+  <div class="card-title">Conquistas Recentes</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    {% for ach in unlocked_recent %}
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(168,85,247,0.06));border:1px solid var(--border-strong);border-radius:var(--radius);flex:1;min-width:180px">
+      <span style="font-size:28px">{{ ach.emoji }}</span>
+      <div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-primary)">{{ ach.name }}</div>
+        <div style="font-size:12px;color:var(--text-muted)">{{ ach.desc }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

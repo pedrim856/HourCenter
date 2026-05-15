@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-anim"></div>
+
+<script>
+  window.categoriesData = {{ categories_json|safe }};
+  window.categoryYearHours = {{ cat_year_hours_json|safe }};
+  {% if editing %}window.editingCategory = "{{ form.instance.category }}";{% endif %}
+</script>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{% if editing %}Editar Atividade{% else %}Nova Atividade{% endif %}</div>
+    <div class="page-subtitle">{% if editing %}Atualize os dados da atividade{% else %}Registre uma nova atividade complementar{% endif %}</div>
+  </div>
+  <a href="{% url 'activities' %}" class="btn btn-secondary">← Voltar</a>
+</div>
+
+<div class="card" style="max-width:680px">
+  <form method="post" enctype="multipart/form-data" class="form">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label" for="id_title">Título da Atividade *</label>
+      <input class="form-input" type="text" name="title" id="id_title"
+        required placeholder="Ex: Grupo de estudo de Matemática"
+        value="{{ form.title.value|default_if_none:'' }}" />
+      {% if form.title.errors %}<div style="color:var(--danger);font-size:12px">{{ form.title.errors.0 }}</div>{% endif %}
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="id_category">Categoria *</label>
+        <select class="form-select" name="category" id="id_category" required
+          onchange="onCategoryChange(this.value)">
+          <option value="">Selecione uma categoria...</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}"
+            {% if form.category.value == cat.id %}selected{% endif %}>
+            {{ cat.icon }} {{ cat.name }}
+          </option>
+          {% endfor %}
+        </select>
+        <div class="form-hint" id="cat-desc"></div>
+        {% if form.category.errors %}<div style="color:var(--danger);font-size:12px">{{ form.category.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_year">Ano Letivo *</label>
+        <select class="form-select" name="year" id="id_year" required onchange="checkLimitWarn()">
+          <option value="1" {% if form.year.value|stringformat:"s" == "1" %}selected{% endif %}>1° Ano</option>
+          <option value="2" {% if form.year.value|stringformat:"s" == "2" %}selected{% endif %}>2° Ano</option>
+          <option value="3" {% if form.year.value|stringformat:"s" == "3" %}selected{% endif %}>3° Ano</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Olimpiadas section -->
+    <div id="olimpiadas-wrap" style="display:none">
+      <div class="form-group">
+        <label class="form-label" for="id_phases">Fases Aprovadas</label>
+        <input class="form-input" type="number" name="phases" id="id_phases"
+          min="1" max="20" placeholder="Número de fases aprovadas"
+          value="{{ form.phases.value|default_if_none:'' }}"
+          oninput="updateOlympicHours()" />
+        <div class="form-hint">6 horas por fase aprovada</div>
+        <div id="olympic-preview" style="margin-top:8px;font-size:14px;color:var(--accent-3);font-weight:700"></div>
+      </div>
+    </div>
+
+    <!-- Hours + Date -->
+    <div class="form-row" id="hours-group">
+      <div class="form-group">
+        <label class="form-label" for="id_hours">Horas *</label>
+        <input class="form-input" type="number" name="hours" id="id_hours"
+          step="0.5" min="0.5" placeholder="Ex: 4"
+          value="{{ form.hours.value|default_if_none:'' }}"
+          oninput="checkLimitWarn()" />
+        <div class="limit-warn" id="limit-warn">⚠️ Atenção: próximo do limite anual desta categoria</div>
+        <div class="limit-exceeded" id="limit-exceeded">⛔ Limite anual da categoria excedido</div>
+        {% if form.hours.errors %}<div style="color:var(--danger);font-size:12px">{{ form.hours.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_date">Data</label>
+        <input class="form-input" type="date" name="date" id="id_date"
+          value="{{ form.date.value|date:'Y-m-d'|default_if_none:'' }}" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_description">Descrição</label>
+      <textarea class="form-textarea" name="description" id="id_description"
+        placeholder="Detalhes adicionais (opcional)">{{ form.description.value|default_if_none:'' }}</textarea>
+    </div>
+
+    <!-- File upload -->
+    <div class="form-group">
+      <label class="form-label">Documentos Comprobatórios</label>
+      <div class="file-drop" id="file-drop">
+        <div class="file-drop-icon">📎</div>
+        <div class="file-drop-text">Clique ou arraste arquivos aqui</div>
+        <div class="file-drop-sub">PDF, imagens, Word, Excel — máx. 5MB por arquivo</div>
+        <input type="file" name="files" id="id_files" multiple
+          accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
+          onchange="updateFileDisplay(this.files)" />
+      </div>
+      <div class="file-list" id="file-list-preview"></div>
+
+      {% if editing and activity.documents.all %}
+      <div style="margin-top:12px">
+        <div class="form-hint" style="margin-bottom:8px">Documentos já anexados:</div>
+        {% for doc in activity.documents.all %}
+        <div class="file-list-item" style="justify-content:space-between">
+          <span>{{ doc.icon }}</span>
+          <span class="file-list-name">{{ doc.name }}</span>
+          <span class="file-list-size">{{ doc.size_display }}</span>
+          <a href="{% url 'document_view' doc.pk %}" target="_blank" class="btn btn-ghost btn-xs">Ver</a>
+          <form method="post" action="{% url 'document_delete' doc.pk %}" style="display:inline"
+            onsubmit="return confirm('Excluir este documento?')">
+            {% csrf_token %}
+            <button type="submit" class="btn-icon danger" style="width:24px;height:24px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if form.non_field_errors %}
+    <div style="color:var(--danger);font-size:13px;padding:10px;background:var(--danger-bg);border-radius:var(--radius-sm)">
+      {{ form.non_field_errors.0 }}
+    </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <a href="{% url 'activities' %}" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-primary">
+        {% if editing %}Salvar Alterações{% else %}Adicionar Atividade{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

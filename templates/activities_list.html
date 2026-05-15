@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-anim"></div>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Atividades</div>
+    <div class="page-subtitle">{{ activity_count }} atividade(s) registrada(s) — {{ total|floatformat:1 }}h no total</div>
+  </div>
+  <a href="{% url 'activity_add' %}" class="btn btn-primary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Nova Atividade
+  </a>
+</div>
+
+<form method="get" class="filter-bar">
+  <div class="select-wrap">
+    <select name="year" onchange="this.form.submit()">
+      <option value="">Todos os anos</option>
+      {% for y in "123" %}
+      <option value="{{ y }}" {% if filter_year == y %}selected{% endif %}>{{ y }}° Ano</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="select-wrap">
+    <select name="category" onchange="this.form.submit()">
+      <option value="">Todas as categorias</option>
+      {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if filter_cat == cat.id %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% if filter_year or filter_cat %}
+  <a href="{% url 'activities' %}" class="btn btn-ghost btn-sm">✕ Limpar filtros</a>
+  {% endif %}
+</form>
+
+{% if activities %}
+<div class="activity-list">
+  {% for act in activities %}
+  <div class="activity-item" data-id="{{ act.id }}">
+    <div class="activity-icon-wrap" style="background:{{ act.category_data.color }}22">
+      <span style="font-size:20px">{{ act.category_data.icon }}</span>
+    </div>
+    <div class="activity-info">
+      <div class="activity-title">{{ act.title }}</div>
+      <div class="activity-meta">
+        <span>{{ act.category_data.name }}</span>
+        <span class="tag tag-year">{{ act.year }}° Ano</span>
+        {% if act.date %}<span>{{ act.date|date:"d/m/Y" }}</span>{% endif %}
+        {% if act.doc_count %}<span class="has-doc"><span class="has-doc-icon">📎</span> {{ act.doc_count }} doc{{ act.doc_count|pluralize:"s" }}</span>{% endif %}
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="activity-hours">+{{ act.hours|floatformat:1 }}h</div>
+      <div class="activity-actions">
+        <a href="{% url 'activity_edit' act.pk %}" class="btn-icon" title="Editar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </a>
+        <button class="btn-icon danger" onclick="deleteActivity({{ act.pk }}, '{{ act.title|escapejs }}')" title="Excluir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-state-icon">📋</div>
+  <div class="empty-state-text">Nenhuma atividade encontrada</div>
+  <div class="empty-state-sub">
+    {% if filter_year or filter_cat %}Ajuste os filtros ou {% endif %}
+    <a href="{% url 'activity_add' %}" style="color:var(--accent-2)">adicione uma nova atividade</a>
+  </div>
+</div>
+{% endif %}
+
+<script>
+function deleteActivity(id, title) {
+  if (!confirm('Excluir "' + title + '"? Esta ação não pode ser desfeita.')) return;
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  fetch('/atividades/' + id + '/excluir/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'},
+  }).then(r => r.json()).then(d => {
+    if (d.success) {
+      document.querySelector('[data-id="' + id + '"]').remove();
+      showToast('success', '🗑️ Atividade excluída');
+    } else { showToast('error', '❌ Erro ao excluir'); }
+  }).catch(() => showToast('error', '❌ Erro ao excluir'));
+}
+</script>
+{% endblock %}

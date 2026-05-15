@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-anim"></div>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Conquistas</div>
+    <div class="page-subtitle">{{ unlocked_count }} de {{ total_count }} desbloqueadas</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:24px">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="flex:1;min-width:200px">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Progresso de Conquistas</div>
+      <div class="ring-progress-bar">
+        <div class="ring-progress-fill" style="width:{% widthratio unlocked_count total_count 100 %}%"></div>
+      </div>
+    </div>
+    <div style="font-size:32px;font-weight:900;color:var(--accent-3)">
+      {{ unlocked_count }}<span style="font-size:16px;color:var(--text-muted);font-weight:400">/{{ total_count }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="achievements-grid">
+  {% for ach in achievements %}
+  <div class="achievement-card {% if ach.unlocked %}unlocked{% else %}locked{% endif %}">
+    {% if not ach.unlocked %}<div class="achievement-lock">🔒</div>{% endif %}
+    <div class="achievement-emoji">{{ ach.emoji }}</div>
+    <div class="achievement-name">{{ ach.name }}</div>
+    <div class="achievement-desc">{{ ach.desc }}</div>
+    {% if ach.unlocked and ach.unlocked_at %}
+    <div class="achievement-unlocked-at">✅ {{ ach.unlocked_at|date:"d/m/Y" }}</div>
+    {% endif %}
+    {% if not ach.unlocked and ach.progress %}
+    <div class="achievement-progress-mini">
+      <div class="achievement-progress-mini-bar">
+        <div class="achievement-progress-mini-fill" style="width:{{ ach.progress.pct|floatformat:0 }}%"></div>
+      </div>
+      <div class="achievement-progress-mini-text">{{ ach.progress.label }}</div>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

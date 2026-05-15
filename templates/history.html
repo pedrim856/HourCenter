@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-anim"></div>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">Histórico</div>
+    <div class="page-subtitle">Registro completo de todas as atividades</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="get" style="flex:1;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div class="search-wrap" style="flex:1">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input class="search-input" type="text" name="q" placeholder="Buscar atividades..."
+        value="{{ search }}" />
+    </div>
+    <button type="submit" class="btn btn-secondary btn-sm">Buscar</button>
+    {% if search %}<a href="{% url 'history' %}" class="btn btn-ghost btn-sm">✕ Limpar</a>{% endif %}
+  </form>
+  <a href="{% url 'history' %}?export=csv" class="btn btn-secondary btn-sm">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px">
+      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Exportar CSV
+  </a>
+</div>
+
+{% if grouped %}
+<div class="timeline">
+  {% for month, acts in grouped.items %}
+  <div class="timeline-group-header">
+    {{ month }} —
+    {% with total_m=0 %}
+    {% for act in acts %}{{ act.hours|floatformat:1 }}{% endfor %}
+    {% endwith %}
+    {% comment %}Sum done in view{% endcomment %}
+    ({{ acts|length }} atividade{{ acts|length|pluralize:"s" }})
+  </div>
+  {% for act in acts %}
+  <div class="timeline-item">
+    <div class="timeline-dot" style="background:{{ act.category_data.color }}"></div>
+    <div class="timeline-body">
+      <div class="timeline-title">{{ act.title }}</div>
+      <div class="timeline-meta">
+        <span>{{ act.category_data.icon }} {{ act.category_data.name }}</span>
+        <span class="tag tag-year">{{ act.year }}° Ano</span>
+        {% if act.date %}<span>{{ act.date|date:"d/m/Y" }}</span>{% endif %}
+        {% if act.description %}<span style="color:var(--text-secondary)">{{ act.description|truncatechars:80 }}</span>{% endif %}
+        {% if act.doc_count %}<span class="has-doc"><span class="has-doc-icon">📎</span> {{ act.doc_count }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="timeline-hours">+{{ act.hours|floatformat:1 }}h</div>
+  </div>
+  {% endfor %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-state-icon">🕐</div>
+  <div class="empty-state-text">Nenhum registro encontrado</div>
+  {% if search %}<div class="empty-state-sub">Tente outra palavra-chave</div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
