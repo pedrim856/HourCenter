@@ -3,7 +3,8 @@
 <div class="bg-anim"></div>
 
 <script>
-  window.dashboardData = {total: {{ total|floatformat:2 }}, pct: {{ pct|floatformat:2 }}};
+  {# dashboard_json is serialized in Python so pt-BR locale (comma) never breaks the JS #}
+  window.dashboardData = {{ dashboard_json|safe }};
   window.showConquestOverlay = {% if show_conquest_overlay %}true{% else %}false{% endif %};
 </script>
 
@@ -18,7 +19,7 @@
     {% if total >= 120 %}
       <span class="badge badge-green">{% if profile.conquest_mode %}✨ Modo Conquista Ativo{% else %}🎓 Meta concluída!{% endif %}</span>
     {% else %}
-      <span class="badge badge-purple">Faltam {{ total_goal|floatformat:0|add:"0" }}h... faltam {{ total|floatformat:1 }}h cursadas</span>
+      <span class="badge badge-purple">Faltam {{ total|floatformat:1 }}h / {{ total_goal }}h</span>
     {% endif %}
     <a href="{% url 'activity_add' %}" class="btn btn-primary">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -28,41 +29,45 @@
 </div>
 
 <!-- Progress ring card -->
-<div class="card card-glow" style="margin-bottom:20px">
+<div class="card card-glow" style="margin-bottom:16px">
   <div class="card-title">Progresso Geral</div>
   <div class="progress-ring-wrap">
-    <svg class="progress-ring-svg" width="220" height="220" viewBox="0 0 220 220">
+    <svg class="progress-ring-svg" width="180" height="180" viewBox="0 0 180 180">
       <defs>
         <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#374151"/>
+          <stop offset="50%" stop-color="#6b7280"/>
+          <stop offset="100%" stop-color="#9ca3af"/>
+        </linearGradient>
+        <linearGradient id="ring-gradient-conquista" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#7c3aed"/>
           <stop offset="50%" stop-color="#a855f7"/>
           <stop offset="100%" stop-color="#c084fc"/>
         </linearGradient>
-        <linearGradient id="ring-gradient-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#d4af37"/>
-          <stop offset="50%" stop-color="#ffd700"/>
-          <stop offset="100%" stop-color="#ffe66d"/>
-        </linearGradient>
       </defs>
-      <circle class="ring-bg" cx="110" cy="110" r="90" stroke-width="16"/>
-      <circle class="ring-fill" id="ring-circle" cx="110" cy="110" r="90" stroke-width="16"
-        stroke="url(#{% if profile.conquest_mode %}ring-gradient-gold{% else %}ring-gradient{% endif %})"
-        stroke-dasharray="565.49"
-        stroke-dashoffset="565.49"
-        transform="rotate(-90 110 110)"/>
-      <text x="110" y="102" text-anchor="middle" font-family="Inter, sans-serif">
-        <tspan id="ring-pct-text" font-size="28" font-weight="900" fill="var(--text-primary)">0%</tspan>
+      <circle class="ring-bg" cx="90" cy="90" r="74" stroke-width="14"/>
+      <circle class="ring-fill" id="ring-circle" cx="90" cy="90" r="74" stroke-width="14"
+        stroke="url(#{% if profile.conquest_mode %}ring-gradient-conquista{% else %}ring-gradient{% endif %})"
+        stroke-dasharray="464.96"
+        stroke-dashoffset="464.96"
+        transform="rotate(-90 90 90)"/>
+      <text x="90" y="84" text-anchor="middle" font-family="Inter, sans-serif">
+        <tspan id="ring-pct-text" font-size="22" font-weight="900" fill="var(--text-primary)">0%</tspan>
       </text>
-      <text x="110" y="126" text-anchor="middle" font-size="12" fill="var(--text-muted)" font-family="Inter, sans-serif">completo</text>
+      <text x="90" y="104" text-anchor="middle" font-size="11" fill="var(--text-muted)" font-family="Inter, sans-serif">completo</text>
     </svg>
 
     <div class="ring-info">
       <div style="display:flex;align-items:baseline;gap:4px;flex-wrap:wrap">
-        <span class="ring-main-hours" id="ring-hours-text">0</span>
+        <span class="ring-main-hours" id="ring-hours-text">{{ total|floatformat:1 }}</span>
+        {% if total >= 120 %}
+        <span class="ring-main-goal">horas totais de atividades 🎓</span>
+        {% else %}
         <span class="ring-main-goal">/ {{ total_goal }}h</span>
+        {% endif %}
       </div>
       <div class="ring-main-label">horas complementares acumuladas</div>
-      <div class="ring-progress-bar" style="margin-top:20px">
+      <div class="ring-progress-bar" style="margin-top:16px">
         <div class="ring-progress-fill" id="ring-bar" style="width:0%"></div>
       </div>
       <div class="year-bars">
@@ -70,7 +75,7 @@
         <div class="year-bar-item">
           <span class="year-bar-label">{{ y }}° Ano</span>
           <div class="year-bar-track">
-            <div class="year-bar-fill" style="width:{% widthratio h 40 100 %}%;background:{% if y == 1 %}#8b5cf6{% elif y == 2 %}#a855f7{% else %}#c084fc{% endif %}"></div>
+            <div class="year-bar-fill" style="width:{% widthratio h 40 100 %}%;background:{% if y == 1 %}var(--accent){% elif y == 2 %}var(--accent-2){% else %}var(--accent-3){% endif %}"></div>
           </div>
           <span class="year-bar-val">{{ h|floatformat:1 }}h</span>
         </div>
@@ -81,7 +86,7 @@
 </div>
 
 <!-- Stat cards -->
-<div class="grid-4" style="margin-bottom:20px">
+<div class="grid-4" style="margin-bottom:16px">
   <div class="card stat-card">
     <div class="stat-icon" style="background:#8b5cf622;color:#8b5cf6">📊</div>
     <div class="stat-value" style="color:#8b5cf6">{{ activity_count }}</div>
@@ -89,8 +94,8 @@
   </div>
   <div class="card stat-card">
     <div class="stat-icon" style="background:#a855f722;color:#a855f7">📅</div>
-    <div class="stat-value" style="color:#a855f7">{{ year_hours|dictsort:"0"|last|last|floatformat:1 }}h</div>
-    <div class="stat-label">{% if profile %}{{ profile.current_year }}° Ano{% else %}Este Ano{% endif %}</div>
+    <div class="stat-value" style="color:#a855f7">{{ current_year_hours|floatformat:1 }}h</div>
+    <div class="stat-label">{{ current_year_num }}° Ano</div>
   </div>
   <div class="card stat-card">
     <div class="stat-icon" style="background:#f59e0b22;color:#f59e0b">🏆</div>
@@ -129,7 +134,7 @@
       {% endfor %}
     </div>
     {% else %}
-    <div class="empty-state" style="padding:32px 20px">
+    <div class="empty-state" style="padding:24px 16px">
       <div class="empty-state-icon">📊</div>
       <div class="empty-state-text">Nenhuma atividade ainda</div>
       <div class="empty-state-sub">Adicione atividades para ver o breakdown</div>
@@ -142,9 +147,9 @@
     {% if recent %}
     <div class="activity-list">
       {% for act in recent %}
-      <div class="activity-item">
+      <div class="activity-item" data-id="{{ act.pk }}">
         <div class="activity-icon-wrap" style="background:{{ act.category_data.color }}22">
-          <span style="font-size:20px">{{ act.category_data.icon }}</span>
+          <span style="font-size:18px">{{ act.category_data.icon }}</span>
         </div>
         <div class="activity-info">
           <div class="activity-title">{{ act.title }}</div>
@@ -156,11 +161,19 @@
           </div>
         </div>
         <div class="activity-hours">+{{ act.hours|floatformat:1 }}h</div>
+        <div class="activity-actions">
+          <a href="{% url 'activity_edit' act.pk %}" class="btn-icon" title="Editar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </a>
+          <button class="btn-icon danger" onclick="deleteActivity(this, {{ act.pk }}, '{{ act.title|escapejs }}')" title="Excluir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
       </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="empty-state" style="padding:32px 20px">
+    <div class="empty-state" style="padding:24px 16px">
       <div class="empty-state-icon">📋</div>
       <div class="empty-state-text">Nenhuma atividade</div>
       <div class="empty-state-sub"><a href="{% url 'activity_add' %}" style="color:var(--accent-2)">Clique aqui para adicionar</a></div>
@@ -175,8 +188,8 @@
   <div class="card-title">Conquistas Recentes</div>
   <div style="display:flex;gap:12px;flex-wrap:wrap">
     {% for ach in unlocked_recent %}
-    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(168,85,247,0.06));border:1px solid var(--border-strong);border-radius:var(--radius);flex:1;min-width:180px">
-      <span style="font-size:28px">{{ ach.emoji }}</span>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--accent-subtle-bg);border:1px solid var(--accent-subtle-border);border-radius:var(--radius);flex:1;min-width:180px">
+      <span style="font-size:24px">{{ ach.emoji }}</span>
       <div>
         <div style="font-size:13px;font-weight:700;color:var(--text-primary)">{{ ach.name }}</div>
         <div style="font-size:12px;color:var(--text-muted)">{{ ach.desc }}</div>
@@ -187,4 +200,21 @@
 </div>
 {% endif %}
 
+<script>
+function deleteActivity(button, id, title) {
+  if (!confirm('Excluir "' + title + '"? Esta ação não pode ser desfeita.')) return;
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  fetch('/atividades/' + id + '/excluir/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'},
+  }).then(r => r.json()).then(d => {
+    if (d.success) {
+      const card = button.closest('.activity-item');
+      if (card) card.remove();
+      showToast('success', '🗑️ Atividade excluída');
+      setTimeout(() => window.location.reload(), 600);
+    } else { showToast('error', '❌ Erro ao excluir'); }
+  }).catch(() => showToast('error', '❌ Erro ao excluir'));
+}
+</script>
 {% endblock %}

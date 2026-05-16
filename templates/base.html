@@ -8,12 +8,13 @@
   <title>HourCenter — Horas Complementares</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3" />
 </head>
 <body{% if profile and profile.conquest_mode %} class="mode-conquista"{% endif %}>
   <canvas id="confetti-canvas"></canvas>
   <div class="particles" id="particles"></div>
 
+  {% if user.is_authenticated %}
   <!-- Sidebar -->
   <nav class="sidebar">
     <div class="sidebar-logo">
@@ -76,8 +77,17 @@
         <span class="total-value">{{ total_hours|floatformat:1 }}h</span>
         <span class="total-goal">/ {{ total_goal }}h</span>
       </div>
+      <div class="sidebar-user">
+        <div class="user-info">
+            <span class="user-name">{{ user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn-logout" title="Sair">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </a>
+        </div>
+      </div>
     </div>
   </nav>
+  {% endif %}
 
   <!-- Main content -->
   <main class="main-content">
@@ -94,10 +104,12 @@
     </div>
   </main>
 
+  {% if user.is_authenticated %}
   <!-- FAB -->
   <a href="{% url 'activity_add' %}" class="fab" title="Adicionar Atividade">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   </a>
+  {% endif %}
 
   <!-- Toast container -->
   <div class="toast-container" id="toast-container"></div>
@@ -115,6 +127,6 @@
   </div>
   {% endif %}
 
-  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/app.js' %}?v=3"></script>
 </body>
 </html>

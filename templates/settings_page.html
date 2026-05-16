@@ -65,7 +65,7 @@
               {{ ydata.hours|floatformat:1 }}h{% if ydata.over %} ⚠️{% endif %}
             </td>
             {% endfor %}
-            <td style="text-align:right;padding:10px 12px;color:var(--accent-3);font-weight:700">{{ row.total|floatformat:1 }}h</td>
+            <td style="text-align:right;padding:10px 12px;color:var(--accent);font-weight:700">{{ row.total|floatformat:1 }}h</td>
             <td style="text-align:right;padding:10px 12px;color:var(--text-muted)">
               {% if row.cat.limit_per_year %}{{ row.cat.limit_per_year }}h{% else %}—{% endif %}
             </td>
@@ -78,7 +78,7 @@
             {% for y, h in year_totals.items %}
             <td style="text-align:right;padding:10px 12px;font-weight:700;color:var(--text-primary)">{{ h|floatformat:1 }}h</td>
             {% endfor %}
-            <td style="text-align:right;padding:10px 12px;font-weight:900;color:var(--accent-3);font-size:16px">{{ total|floatformat:1 }}h</td>
+            <td style="text-align:right;padding:10px 12px;font-weight:900;color:var(--accent);font-size:16px">{{ total|floatformat:1 }}h</td>
             <td style="text-align:right;padding:10px 12px;color:var(--text-muted)">120h</td>
           </tr>
         </tfoot>
@@ -92,7 +92,7 @@
 {% if profile and profile.conquest_mode %}
 <div class="settings-section">
   <div class="settings-section-title">✨ Modo Conquista</div>
-  <div class="card" style="border-color:var(--border-strong);background:linear-gradient(135deg,rgba(212,175,55,0.08),rgba(255,215,0,0.04))">
+  <div class="card" style="border-color:var(--accent-subtle-border);background:var(--accent-subtle-bg)">
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
       <span style="font-size:48px">🏆</span>
       <div>

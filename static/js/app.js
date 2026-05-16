@@ -75,7 +75,7 @@ function processDjangoMessages() {
 function animateRing() {
   const data = window.dashboardData;
   if (!data) return;
-  const r = 90, circ = 2 * Math.PI * r;
+  const r = 74, circ = 2 * Math.PI * r; // r matches SVG (180x180 viewBox, r=74)
   const circle = document.getElementById('ring-circle');
   const bar = document.getElementById('ring-bar');
   const pctText = document.getElementById('ring-pct-text');

@@ -31,6 +31,7 @@
 </div>
 
 {% if grouped %}
+<div class="card" style="padding:0 20px">
 <div class="timeline">
   {% for month, acts in grouped.items %}
   <div class="timeline-group-header">
@@ -58,6 +59,7 @@
   </div>
   {% endfor %}
   {% endfor %}
+</div>
 </div>
 {% else %}
 <div class="empty-state">

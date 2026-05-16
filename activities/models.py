@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 YEAR_CHOICES = [(1, '1° Ano'), (2, '2° Ano'), (3, '3° Ano')]
 
@@ -15,6 +16,7 @@ CATEGORY_CHOICES = [
 
 
 class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile', null=True, blank=True)
     name = models.CharField('Nome', max_length=100, default='Estudante')
     school = models.CharField('Escola', max_length=200, blank=True)
     current_year = models.IntegerField('Ano Atual', default=1, choices=YEAR_CHOICES)
@@ -29,6 +31,7 @@ class UserProfile(models.Model):
 
 
 class Activity(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='activities', null=True, blank=True)
     title = models.CharField('Título', max_length=200)
     category = models.CharField('Categoria', max_length=50, choices=CATEGORY_CHOICES)
     year = models.IntegerField('Ano Letivo', choices=YEAR_CHOICES)
@@ -95,7 +98,8 @@ class ActivityDocument(models.Model):
 
 
 class UnlockedAchievement(models.Model):
-    achievement_id = models.CharField(max_length=50, unique=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='unlocked_achievements', null=True, blank=True)
+    achievement_id = models.CharField(max_length=50)
     unlocked_at = models.DateField(auto_now_add=True)
 
     class Meta:
