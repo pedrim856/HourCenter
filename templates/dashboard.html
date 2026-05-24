@@ -8,127 +8,196 @@
   window.showConquestOverlay = {% if show_conquest_overlay %}true{% else %}false{% endif %};
 </script>
 
+<!-- Add Chart.js for the Radar Chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <div class="page-header">
   <div>
-    <div class="page-title">
-      {% if profile and profile.name %}Olá, {{ profile.name }}! 👋{% else %}Bem-vindo ao HourCenter! 👋{% endif %}
+    <div class="page-title" style="display:flex; align-items:center; gap:10px;">
+      {% if profile and profile.name %}
+        Olá, {{ profile.name }}! 👋 
+      {% else %}
+        Bem-vindo ao HourCenter! 👋
+      {% endif %}
     </div>
-    <div class="page-subtitle">Acompanhe seu progresso de horas complementares</div>
+    <div class="page-subtitle" style="font-size:14px; margin-top:6px; color:var(--text-secondary)">
+      Classe: <strong style="color:var(--accent-3); text-shadow:0 0 10px rgba(168,85,247,0.4)">{{ profile.role }}</strong>
+    </div>
   </div>
   <div class="page-actions">
     {% if total >= 120 %}
-      <span class="badge badge-green">{% if profile.conquest_mode %}✨ Modo Conquista Ativo{% else %}🎓 Meta concluída!{% endif %}</span>
+      <span class="badge badge-green" style="box-shadow:0 0 12px var(--success)">{% if profile.conquest_mode %}✨ MODO CONQUISTA ATIVO{% else %}🎓 META CONCLUÍDA!{% endif %}</span>
     {% else %}
-      <span class="badge badge-purple">Faltam {{ total|floatformat:1 }}h / {{ total_goal }}h</span>
+      <span class="badge badge-purple">Meta Complementar: {{ total|floatformat:1 }}h / {{ total_goal }}h</span>
     {% endif %}
-    <a href="{% url 'activity_add' %}" class="btn btn-primary">
+    <a href="{% url 'activity_add' %}" class="btn btn-primary" style="font-weight:700">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Nova Atividade
+      Registrar Missão (Quest)
     </a>
   </div>
 </div>
 
-<!-- Progress ring card -->
-<div class="card card-glow" style="margin-bottom:16px">
-  <div class="card-title">Progresso Geral</div>
-  <div class="progress-ring-wrap">
-    <svg class="progress-ring-svg" width="180" height="180" viewBox="0 0 180 180">
-      <defs>
-        <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#374151"/>
-          <stop offset="50%" stop-color="#6b7280"/>
-          <stop offset="100%" stop-color="#9ca3af"/>
-        </linearGradient>
-        <linearGradient id="ring-gradient-conquista" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#7c3aed"/>
-          <stop offset="50%" stop-color="#a855f7"/>
-          <stop offset="100%" stop-color="#c084fc"/>
-        </linearGradient>
-      </defs>
-      <circle class="ring-bg" cx="90" cy="90" r="74" stroke-width="14"/>
-      <circle class="ring-fill" id="ring-circle" cx="90" cy="90" r="74" stroke-width="14"
-        stroke="url(#{% if profile.conquest_mode %}ring-gradient-conquista{% else %}ring-gradient{% endif %})"
-        stroke-dasharray="464.96"
-        stroke-dashoffset="464.96"
-        transform="rotate(-90 90 90)"/>
-      <text x="90" y="84" text-anchor="middle" font-family="Inter, sans-serif">
-        <tspan id="ring-pct-text" font-size="22" font-weight="900" fill="var(--text-primary)">0%</tspan>
-      </text>
-      <text x="90" y="104" text-anchor="middle" font-size="11" fill="var(--text-muted)" font-family="Inter, sans-serif">completo</text>
-    </svg>
+<!-- RPG Player Card -->
+<div class="card card-glow xp-card" style="margin-bottom:24px; background:linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(168, 85, 247, 0.03) 100%)">
+  <div class="xp-header">
+    <div class="xp-title-wrap">
+      <span class="xp-icon">🛡️</span>
+      <div>
+        <div class="xp-title" style="letter-spacing:2px">Painel do Jogador</div>
+        <div class="xp-subtitle" style="font-weight:900">Progresso do Nível</div>
+      </div>
+    </div>
+    <div class="xp-level-badge {% if total >= total_goal %}max-level{% endif %}" style="width:75px; height:75px; border-radius:18px">
+      <span class="level-label" style="font-size:9px; font-weight:800">NÍVEL</span>
+      <span class="level-val" style="font-size:28px; font-weight:900; color:var(--accent-3)">{{ profile.level }}</span>
+    </div>
+  </div>
 
-    <div class="ring-info">
-      <div style="display:flex;align-items:baseline;gap:4px;flex-wrap:wrap">
-        <span class="ring-main-hours" id="ring-hours-text">{{ total|floatformat:1 }}</span>
-        {% if total >= 120 %}
-        <span class="ring-main-goal">horas totais de atividades 🎓</span>
-        {% else %}
-        <span class="ring-main-goal">/ {{ total_goal }}h</span>
-        {% endif %}
+  <div class="xp-bar-container" style="background:rgba(0,0,0,0.2); border-color:var(--border)">
+    <div class="xp-labels">
+      <span class="xp-label-current" style="color:var(--text-primary); font-weight:800">XP do Nível Atual</span>
+      <span class="xp-label-pct" id="xp-pct-text" style="color:var(--accent-3)">0%</span>
+    </div>
+    <div class="xp-bar-track" style="height:28px">
+      <div class="xp-bar-fill {% if profile.conquest_mode %}conquest-glow{% endif %}" id="main-xp-bar" style="width: 0%">
+        <div class="xp-bar-shine"></div>
       </div>
-      <div class="ring-main-label">horas complementares acumuladas</div>
-      <div class="ring-progress-bar" style="margin-top:16px">
-        <div class="ring-progress-fill" id="ring-bar" style="width:0%"></div>
-      </div>
-      <div class="year-bars">
-        {% for y, h in year_hours.items %}
-        <div class="year-bar-item">
-          <span class="year-bar-label">{{ y }}° Ano</span>
-          <div class="year-bar-track">
-            <div class="year-bar-fill" style="width:{% widthratio h 40 100 %}%;background:{% if y == 1 %}var(--accent){% elif y == 2 %}var(--accent-2){% else %}var(--accent-3){% endif %}"></div>
+    </div>
+    <div class="xp-labels-bottom">
+      <span class="xp-val-current"><span id="xp-hours-text" style="font-size:16px; color:var(--text-primary)">{{ xp_current }}</span> / 100 XP</span>
+      <span class="xp-val-goal" style="color:var(--text-muted)">XP Total: <strong>{{ profile.xp }}</strong> XP</span>
+    </div>
+  </div>
+  
+  <div style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:-8px;">
+    * 1 hora complementar = 10 XP. Registro oficial de horas: <strong>{{ total|floatformat:1 }}h</strong> / {{ total_goal }}h.
+  </div>
+</div>
+
+<!-- RPG Stats Section with Radar Chart -->
+<div class="card" style="margin-bottom:24px; padding:24px;">
+  <div class="card-title" style="color:var(--text-primary); font-size:15px; font-weight:800; display:flex; align-items:center; gap:8px; margin-bottom:20px;">
+    <span>📊</span> STATUS E ATRIBUTOS DO PERSONAGEM
+  </div>
+  
+  <div class="two-col" style="grid-template-columns: 1.2fr 1.8fr; gap:32px; align-items:center;">
+    <!-- Radar Chart -->
+    <div style="display:flex; justify-content:center; align-items:center; background:rgba(0,0,0,0.15); border:1px solid var(--border); border-radius:var(--radius); padding:20px; min-height:320px;">
+      <canvas id="radarChart"></canvas>
+    </div>
+    
+    <!-- Stats Grid with details -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="font-size:13px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Atributos Escolares</div>
+      
+      <!-- STR -->
+      <div class="stat-row" style="display:flex; align-items:center; gap:16px; padding:12px; background:rgba(239, 68, 68, 0.05); border:1px solid rgba(239, 68, 68, 0.15); border-radius:var(--radius-sm)">
+        <span style="font-size:24px; filter:drop-shadow(0 0 8px rgba(239,68,68,0.4))">🏃</span>
+        <div style="flex:1">
+          <div style="display:flex; justify-content:between; align-items:center">
+            <span style="font-weight:700; color:#ef4444; font-size:14px;">Força (STR)</span>
+            <span style="font-weight:900; color:#ef4444; font-size:16px; margin-left:auto;">{{ profile.str_stat }} pt</span>
           </div>
-          <span class="year-bar-val">{{ h|floatformat:1 }}h</span>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Desenvolvido em treinos esportivos e atletismo.</div>
         </div>
-        {% endfor %}
+      </div>
+      
+      <!-- INT -->
+      <div class="stat-row" style="display:flex; align-items:center; gap:16px; padding:12px; background:rgba(59, 130, 246, 0.05); border:1px solid rgba(59, 130, 246, 0.15); border-radius:var(--radius-sm)">
+        <span style="font-size:24px; filter:drop-shadow(0 0 8px rgba(59,130,246,0.4))">📚</span>
+        <div style="flex:1">
+          <div style="display:flex; justify-content:between; align-items:center">
+            <span style="font-weight:700; color:#3b82f6; font-size:14px;">Inteligência (INT)</span>
+            <span style="font-weight:900; color:#3b82f6; font-size:16px; margin-left:auto;">{{ profile.int_stat }} pt</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Cursos extras, olimpíadas e competições técnicas.</div>
+        </div>
+      </div>
+      
+      <!-- WIS -->
+      <div class="stat-row" style="display:flex; align-items:center; gap:16px; padding:12px; background:rgba(16, 185, 129, 0.05); border:1px solid rgba(16, 185, 129, 0.15); border-radius:var(--radius-sm)">
+        <span style="font-size:24px; filter:drop-shadow(0 0 8px rgba(16,185,129,0.4))">🔬</span>
+        <div style="flex:1">
+          <div style="display:flex; justify-content:between; align-items:center">
+            <span style="font-weight:700; color:#10b981; font-size:14px;">Sabedoria (WIS)</span>
+            <span style="font-weight:900; color:#10b981; font-size:16px; margin-left:auto;">{{ profile.wis_stat }} pt</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Adquirido com monitorias, ensino e pesquisas científicas.</div>
+        </div>
+      </div>
+      
+      <!-- CHA -->
+      <div class="stat-row" style="display:flex; align-items:center; gap:16px; padding:12px; background:rgba(217, 70, 239, 0.05); border:1px solid rgba(217, 70, 239, 0.15); border-radius:var(--radius-sm)">
+        <span style="font-size:24px; filter:drop-shadow(0 0 8px rgba(217,70,239,0.4))">🎭</span>
+        <div style="flex:1">
+          <div style="display:flex; justify-content:between; align-items:center">
+            <span style="font-weight:700; color:#d946ef; font-size:14px;">Carisma (CHA)</span>
+            <span style="font-weight:900; color:#d946ef; font-size:16px; margin-left:auto;">{{ profile.cha_stat }} pt</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Aumenta com artes, teatro, música e palestras.</div>
+        </div>
+      </div>
+      
+      <!-- KAR -->
+      <div class="stat-row" style="display:flex; align-items:center; gap:16px; padding:12px; background:rgba(244, 63, 94, 0.05); border:1px solid rgba(244, 63, 94, 0.15); border-radius:var(--radius-sm)">
+        <span style="font-size:24px; filter:drop-shadow(0 0 8px rgba(244,63,94,0.4))">🤝</span>
+        <div style="flex:1">
+          <div style="display:flex; justify-content:between; align-items:center">
+            <span style="font-weight:700; color:#f43f5e; font-size:14px;">Karma (KAR)</span>
+            <span style="font-weight:900; color:#f43f5e; font-size:16px; margin-left:auto;">{{ profile.kar_stat }} pt</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Elevado por meio de voluntariado e ações do grêmio estudantil.</div>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Stat cards -->
-<div class="grid-4" style="margin-bottom:16px">
-  <div class="card stat-card">
-    <div class="stat-icon" style="background:#8b5cf622;color:#8b5cf6">📊</div>
+<!-- Stat cards general overview -->
+<div class="grid-4" style="margin-bottom:24px">
+  <div class="card stat-card" style="border-color:rgba(139, 92, 246, 0.15)">
+    <div class="stat-icon" style="background:#8b5cf622;color:#8b5cf6">⚔️</div>
     <div class="stat-value" style="color:#8b5cf6">{{ activity_count }}</div>
-    <div class="stat-label">Atividades</div>
+    <div class="stat-label">Missões Cumpridas</div>
   </div>
-  <div class="card stat-card">
+  <div class="card stat-card" style="border-color:rgba(168, 85, 247, 0.15)">
     <div class="stat-icon" style="background:#a855f722;color:#a855f7">📅</div>
     <div class="stat-value" style="color:#a855f7">{{ current_year_hours|floatformat:1 }}h</div>
-    <div class="stat-label">{{ current_year_num }}° Ano</div>
+    <div class="stat-label">Horas do {{ current_year_num }}° Ano</div>
   </div>
-  <div class="card stat-card">
+  <div class="card stat-card" style="border-color:rgba(245, 158, 11, 0.15)">
     <div class="stat-icon" style="background:#f59e0b22;color:#f59e0b">🏆</div>
     <div class="stat-value" style="color:#f59e0b">{{ unlocked_count }}/{{ achievement_total }}</div>
-    <div class="stat-label">Conquistas</div>
+    <div class="stat-label">Conquistas Desbloqueadas</div>
   </div>
-  <div class="card stat-card">
-    <div class="stat-icon" style="background:#10b98122;color:#10b981">📎</div>
+  <div class="card stat-card" style="border-color:rgba(16, 185, 129, 0.15)">
+    <div class="stat-icon" style="background:#10b98122;color:#10b981">📂</div>
     <div class="stat-value" style="color:#10b981">{{ doc_count }}</div>
-    <div class="stat-label">Documentos</div>
+    <div class="stat-label">Comprovantes Salvos</div>
   </div>
 </div>
 
-<!-- Category + Recent -->
+<!-- Category + Recent Quests -->
 <div class="two-col">
+  <!-- Categories -->
   <div class="card">
-    <div class="card-title">Atividades por Categoria</div>
+    <div class="card-title" style="color:var(--text-primary); font-size:13px; font-weight:800">Breakdown de Quests (Categorias)</div>
     {% if cats_with_hours %}
     <div class="cat-list">
       {% for cat in cats_with_hours %}
       <div class="cat-item">
         <div class="cat-header">
-          <span class="cat-name">
-            <span class="cat-dot" style="background:{{ cat.color }}"></span>
+          <span class="cat-name" style="font-weight:600">
+            <span class="cat-dot" style="background:{{ cat.color }}; box-shadow: 0 0 8px {{ cat.color }}"></span>
             {{ cat.icon }} {{ cat.name }}
           </span>
-          <span class="cat-hours">{{ cat.hours|floatformat:1 }}h</span>
+          <span class="cat-hours" style="font-weight:700">{{ cat.hours|floatformat:1 }}h (+{{ cat.xp }} XP)</span>
         </div>
         <div class="cat-bar-track">
-          <div class="cat-bar-fill" style="width:{{ cat.pct|floatformat:0 }}%;background:{{ cat.color }}"></div>
+          <div class="cat-bar-fill" style="width:{{ cat.pct|floatformat:0 }}%;background:{{ cat.color }}; box-shadow: 0 0 10px {{ cat.color }}"></div>
         </div>
         {% if cat.limit_per_year %}
-        <div class="cat-limit">Limite: {{ cat.limit_per_year }}h/ano</div>
+        <div class="cat-limit">Limite Anual: {{ cat.limit_per_year }}h/ano</div>
         {% endif %}
       </div>
       {% endfor %}
@@ -136,14 +205,15 @@
     {% else %}
     <div class="empty-state" style="padding:24px 16px">
       <div class="empty-state-icon">📊</div>
-      <div class="empty-state-text">Nenhuma atividade ainda</div>
-      <div class="empty-state-sub">Adicione atividades para ver o breakdown</div>
+      <div class="empty-state-text">Nenhuma quest concluída ainda</div>
+      <div class="empty-state-sub">Registre missões para aumentar seus atributos!</div>
     </div>
     {% endif %}
   </div>
 
+  <!-- Recent Quests -->
   <div class="card">
-    <div class="card-title">Atividades Recentes</div>
+    <div class="card-title" style="color:var(--text-primary); font-size:13px; font-weight:800">Missões Recentes (Quests)</div>
     {% if recent %}
     <div class="activity-list">
       {% for act in recent %}
@@ -152,20 +222,20 @@
           <span style="font-size:18px">{{ act.category_data.icon }}</span>
         </div>
         <div class="activity-info">
-          <div class="activity-title">{{ act.title }}</div>
+          <div class="activity-title" style="font-weight:700">{{ act.title }}</div>
           <div class="activity-meta">
-            <span>{{ act.category_data.name }}</span>
+            <span style="color:var(--text-secondary)">{{ act.category_data.name }}</span>
             <span class="tag tag-year">{{ act.year }}° Ano</span>
             {% if act.date %}<span>{{ act.date|date:"d/m/Y" }}</span>{% endif %}
             {% if act.doc_count %}<span class="has-doc"><span class="has-doc-icon">📎</span> {{ act.doc_count }}</span>{% endif %}
           </div>
         </div>
-        <div class="activity-hours">+{{ act.hours|floatformat:1 }}h</div>
+        <div class="activity-hours" style="color:var(--accent-3); font-weight:800">+{{ act.xp }} XP</div>
         <div class="activity-actions">
-          <a href="{% url 'activity_edit' act.pk %}" class="btn-icon" title="Editar">
+          <a href="{% url 'activity_edit' act.pk %}" class="btn-icon" title="Editar Quest">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </a>
-          <button class="btn-icon danger" onclick="deleteActivity(this, {{ act.pk }}, '{{ act.title|escapejs }}')" title="Excluir">
+          <button class="btn-icon danger" onclick="deleteActivity(this, {{ act.pk }}, '{{ act.title|escapejs }}')" title="Excluir Quest">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
           </button>
         </div>
@@ -174,9 +244,9 @@
     </div>
     {% else %}
     <div class="empty-state" style="padding:24px 16px">
-      <div class="empty-state-icon">📋</div>
-      <div class="empty-state-text">Nenhuma atividade</div>
-      <div class="empty-state-sub"><a href="{% url 'activity_add' %}" style="color:var(--accent-2)">Clique aqui para adicionar</a></div>
+      <div class="empty-state-icon">🛡️</div>
+      <div class="empty-state-text">Nenhuma quest registrada</div>
+      <div class="empty-state-sub"><a href="{% url 'activity_add' %}" style="color:var(--accent-2); font-weight:700">Registre sua primeira Quest clicando aqui</a></div>
     </div>
     {% endif %}
   </div>
@@ -184,15 +254,15 @@
 
 <!-- Recent achievements -->
 {% if unlocked_recent %}
-<div class="card section-gap">
-  <div class="card-title">Conquistas Recentes</div>
+<div class="card section-gap" style="border-color:rgba(168, 85, 247, 0.2)">
+  <div class="card-title" style="color:var(--text-primary); font-size:13px; font-weight:800">Conquistas Desbloqueadas Recentemente</div>
   <div style="display:flex;gap:12px;flex-wrap:wrap">
     {% for ach in unlocked_recent %}
-    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--accent-subtle-bg);border:1px solid var(--accent-subtle-border);border-radius:var(--radius);flex:1;min-width:180px">
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(124, 58, 237, 0.08);border:1px solid var(--border);border-radius:var(--radius);flex:1;min-width:180px">
       <span style="font-size:24px">{{ ach.emoji }}</span>
       <div>
         <div style="font-size:13px;font-weight:700;color:var(--text-primary)">{{ ach.name }}</div>
-        <div style="font-size:12px;color:var(--text-muted)">{{ ach.desc }}</div>
+        <div style="font-size:12px;color:var(--text-secondary)">{{ ach.desc }}</div>
       </div>
     </div>
     {% endfor %}
@@ -200,21 +270,109 @@
 </div>
 {% endif %}
 
+<!-- Initialize Chart.js Radar Chart -->
 <script>
-function deleteActivity(button, id, title) {
-  if (!confirm('Excluir "' + title + '"? Esta ação não pode ser desfeita.')) return;
-  const csrf = document.querySelector('meta[name="csrf-token"]').content;
-  fetch('/atividades/' + id + '/excluir/', {
-    method: 'POST',
-    headers: {'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'},
-  }).then(r => r.json()).then(d => {
-    if (d.success) {
-      const card = button.closest('.activity-item');
-      if (card) card.remove();
-      showToast('success', '🗑️ Atividade excluída');
-      setTimeout(() => window.location.reload(), 600);
-    } else { showToast('error', '❌ Erro ao excluir'); }
-  }).catch(() => showToast('error', '❌ Erro ao excluir'));
-}
+  document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    
+    const isDark = !document.body.classList.contains('mode-conquista') ? false : true;
+    // Since dark is our default now, if body has NO classes, it's dark!
+    const isLightMode = document.body.classList.contains('mode-light') || (!document.body.classList.contains('mode-conquista') && window.getComputedStyle(document.body).getPropertyValue('--bg-primary').trim() === '#f5f6fa');
+    
+    // Choose colors dynamically based on light/dark styles
+    const textColor = isLightMode ? '#374151' : '#a89bcf';
+    const gridColor = isLightMode ? 'rgba(0, 0, 0, 0.08)' : 'rgba(124, 58, 237, 0.15)';
+    const angleLineColor = isLightMode ? 'rgba(0, 0, 0, 0.08)' : 'rgba(124, 58, 237, 0.15)';
+    const areaBg = isLightMode ? 'rgba(55, 65, 81, 0.12)' : 'rgba(168, 85, 247, 0.18)';
+    const areaBorder = isLightMode ? '#374151' : '#a855f7';
+    const pointColor = isLightMode ? '#374151' : '#7c3aed';
+
+    new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: ['Força (STR)', 'Inteligência (INT)', 'Sabedoria (WIS)', 'Carisma (CHA)', 'Karma (KAR)'],
+        datasets: [{
+          label: 'Atributos',
+          data: [
+            {{ profile.str_stat|default:0 }},
+            {{ profile.int_stat|default:0 }},
+            {{ profile.wis_stat|default:0 }},
+            {{ profile.cha_stat|default:0 }},
+            {{ profile.kar_stat|default:0 }}
+          ],
+          backgroundColor: areaBg,
+          borderColor: areaBorder,
+          borderWidth: 3,
+          pointBackgroundColor: pointColor,
+          pointBorderColor: '#fff',
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: areaBorder,
+          pointRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return context.label + ': ' + context.raw + ' pontos';
+              }
+            }
+          }
+        },
+        scales: {
+          r: {
+            grid: {
+              color: gridColor
+            },
+            angleLines: {
+              color: angleLineColor
+            },
+            pointLabels: {
+              color: textColor,
+              font: {
+                family: 'Inter',
+                size: 11,
+                weight: 'bold'
+              }
+            },
+            ticks: {
+              display: false,
+              stepSize: 5
+            },
+            suggestedMin: 0,
+            suggestedMax: Math.max(10, 
+              {{ profile.str_stat|default:0 }},
+              {{ profile.int_stat|default:0 }},
+              {{ profile.wis_stat|default:0 }},
+              {{ profile.cha_stat|default:0 }},
+              {{ profile.kar_stat|default:0 }}
+            ) + 2
+          }
+        }
+      }
+    });
+  });
+
+  function deleteActivity(button, id, title) {
+    if (!confirm('Excluir quest "' + title + '"? Esta ação não pode ser desfeita.')) return;
+    const csrf = document.querySelector('meta[name="csrf-token"]').content;
+    fetch('/atividades/' + id + '/excluir/', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'},
+    }).then(r => r.json()).then(d => {
+      if (d.success) {
+        const card = button.closest('.activity-item');
+        if (card) card.remove();
+        showToast('success', '🗑️ Quest excluída com sucesso.');
+        setTimeout(() => window.location.reload(), 600);
+      } else { showToast('error', '❌ Erro ao excluir quest'); }
+    }).catch(() => showToast('error', '❌ Erro ao excluir quest'));
+  }
 </script>
 {% endblock %}

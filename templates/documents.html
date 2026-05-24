@@ -4,18 +4,18 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">Documentos</div>
-    <div class="page-subtitle">{{ documents.count }} documento(s) anexado(s)</div>
+    <div class="page-title">Inventário de Evidências</div>
+    <div class="page-subtitle">{{ documents.count }} comprovante(s) de quest no inventário</div>
   </div>
 </div>
 
 {% if documents %}
 <div class="docs-grid">
   {% for doc in documents %}
-  <div class="doc-card">
-    <div class="doc-icon">{{ doc.icon }}</div>
-    <div class="doc-name">{{ doc.name }}</div>
-    <div class="doc-activity">📌 {{ doc.activity.title }}</div>
+  <div class="doc-card" style="border-color:rgba(168, 85, 247, 0.15)">
+    <div class="doc-icon" style="filter: drop-shadow(0 0 6px rgba(168,85,247,0.35))">{{ doc.icon }}</div>
+    <div class="doc-name" style="font-weight:700">{{ doc.name }}</div>
+    <div class="doc-activity">⚔️ Quest: <strong>{{ doc.activity.title }}</strong></div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <span class="tag tag-year">{{ doc.activity.year }}° Ano</span>
       {% if doc.uploaded_at %}<span style="font-size:11px;color:var(--text-muted)">{{ doc.uploaded_at|date:"d/m/Y" }}</span>{% endif %}
@@ -34,11 +34,11 @@
 </div>
 {% else %}
 <div class="empty-state">
-  <div class="empty-state-icon">📂</div>
-  <div class="empty-state-text">Nenhum documento anexado</div>
+  <div class="empty-state-icon">🛡️</div>
+  <div class="empty-state-text">Nenhum comprovante no inventário</div>
   <div class="empty-state-sub">
-    Ao <a href="{% url 'activity_add' %}" style="color:var(--accent-2)">adicionar atividades</a>,
-    você pode anexar comprovantes em PDF ou imagem
+    Ao <a href="{% url 'activity_add' %}" style="color:var(--accent-2); font-weight:700">registrar novas quests</a>,
+    você pode anexar comprovantes em PDF ou imagem para comprovar seu feito.
   </div>
 </div>
 {% endif %}

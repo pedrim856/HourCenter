@@ -3,23 +3,23 @@
 <div class="bg-anim"></div>
 
 <div class="page-header">
-  <div class="page-title">Configurações</div>
+  <div class="page-title">Configurações do Jogador</div>
 </div>
 
 <!-- Profile form -->
 <div class="settings-section">
-  <div class="settings-section-title">Perfil</div>
+  <div class="settings-section-title">Dados do Personagem</div>
   <div class="card" style="max-width:600px">
     <form method="post" class="form">
       {% csrf_token %}
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label" for="id_name">Seu Nome</label>
+          <label class="form-label" for="id_name">Nome do Jogador</label>
           <input class="form-input" type="text" name="name" id="id_name"
             value="{{ form.name.value|default_if_none:'' }}" placeholder="Digite seu nome" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="id_school">Escola / Instituição</label>
+          <label class="form-label" for="id_school">Escola / Corporação</label>
           <input class="form-input" type="text" name="school" id="id_school"
             value="{{ form.school.value|default_if_none:'' }}" placeholder="Ex: IFSULDEMINAS" />
         </div>
@@ -33,7 +33,7 @@
         </select>
       </div>
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Salvar</button>
+        <button type="submit" class="btn btn-primary">Salvar Alterações</button>
       </div>
     </form>
   </div>
@@ -42,7 +42,7 @@
 <!-- Category x Year table -->
 {% if cat_year_matrix %}
 <div class="settings-section">
-  <div class="settings-section-title">Resumo por Categoria e Ano</div>
+  <div class="settings-section-title">Resumo de Quests por Categoria e Ano</div>
   <div class="card">
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:13px">
@@ -52,7 +52,7 @@
             <th style="text-align:right;padding:8px 12px">1° Ano</th>
             <th style="text-align:right;padding:8px 12px">2° Ano</th>
             <th style="text-align:right;padding:8px 12px">3° Ano</th>
-            <th style="text-align:right;padding:8px 12px">Total</th>
+            <th style="text-align:right;padding:8px 12px">Total de Horas</th>
             <th style="text-align:right;padding:8px 12px">Limite/Ano</th>
           </tr>
         </thead>
@@ -65,7 +65,7 @@
               {{ ydata.hours|floatformat:1 }}h{% if ydata.over %} ⚠️{% endif %}
             </td>
             {% endfor %}
-            <td style="text-align:right;padding:10px 12px;color:var(--accent);font-weight:700">{{ row.total|floatformat:1 }}h</td>
+            <td style="text-align:right;padding:10px 12px;color:var(--accent-3);font-weight:700">{{ row.total|floatformat:1 }}h</td>
             <td style="text-align:right;padding:10px 12px;color:var(--text-muted)">
               {% if row.cat.limit_per_year %}{{ row.cat.limit_per_year }}h{% else %}—{% endif %}
             </td>
@@ -74,11 +74,11 @@
         </tbody>
         <tfoot>
           <tr style="border-top:2px solid var(--border-strong)">
-            <td style="padding:10px 12px;font-weight:700;color:var(--text-primary)">Total</td>
+            <td style="padding:10px 12px;font-weight:700;color:var(--text-primary)">Total Registrado</td>
             {% for y, h in year_totals.items %}
             <td style="text-align:right;padding:10px 12px;font-weight:700;color:var(--text-primary)">{{ h|floatformat:1 }}h</td>
             {% endfor %}
-            <td style="text-align:right;padding:10px 12px;font-weight:900;color:var(--accent);font-size:16px">{{ total|floatformat:1 }}h</td>
+            <td style="text-align:right;padding:10px 12px;font-weight:900;color:var(--accent-3);font-size:16px">{{ total|floatformat:1 }}h</td>
             <td style="text-align:right;padding:10px 12px;color:var(--text-muted)">120h</td>
           </tr>
         </tfoot>
@@ -91,17 +91,17 @@
 <!-- Conquest mode card -->
 {% if profile and profile.conquest_mode %}
 <div class="settings-section">
-  <div class="settings-section-title">✨ Modo Conquista</div>
-  <div class="card" style="border-color:var(--accent-subtle-border);background:var(--accent-subtle-bg)">
+  <div class="settings-section-title">🏆 Modo Lendário</div>
+  <div class="card" style="border-color:var(--accent-subtle-border);background:rgba(124,58,237,0.08)">
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
       <span style="font-size:48px">🏆</span>
       <div>
-        <div style="font-size:18px;font-weight:800;color:var(--accent-2)">Modo Conquista Ativo!</div>
-        <div style="font-size:14px;color:var(--text-secondary);margin-top:4px">Você já atingiu 120h. Continue acumulando sem limite!</div>
+        <div style="font-size:18px;font-weight:800;color:var(--accent-3)">Modo Lendário Ativo!</div>
+        <div style="font-size:14px;color:var(--text-secondary);margin-top:4px">Você ultrapassou a meta de 120h e atingiu status máximo. Continue jogando!</div>
       </div>
       <div style="margin-left:auto;text-align:right">
-        <div style="font-size:36px;font-weight:900;color:var(--accent-3)">{{ total|floatformat:0 }}h</div>
-        <div style="font-size:13px;color:var(--text-muted)">{{ total|floatformat:1 }}h no total</div>
+        <div style="font-size:36px;font-weight:900;color:var(--accent-3)">{{ profile.xp }} XP</div>
+        <div style="font-size:13px;color:var(--text-muted)">{{ total|floatformat:1 }}h de quests registradas</div>
       </div>
     </div>
   </div>

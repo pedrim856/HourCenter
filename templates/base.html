@@ -18,14 +18,14 @@
   <!-- Sidebar -->
   <nav class="sidebar">
     <div class="sidebar-logo">
-      <div class="logo-icon">
+      <div class="logo-icon" style="background: linear-gradient(135deg, var(--accent), var(--accent-2));">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5" />
         </svg>
       </div>
       <div class="logo-text-wrap">
-        <span class="logo-text">HourCenter</span>
-        {% if profile and profile.conquest_mode %}<span class="logo-sub">✨ MODO CONQUISTA</span>{% endif %}
+        <span class="logo-text">HourCenter <span style="font-size:10px; color:var(--accent-3)">RPG</span></span>
+        {% if profile and profile.conquest_mode %}<span class="logo-sub">🏆 MODO LENDÁRIO</span>{% endif %}
       </div>
     </div>
 
@@ -33,25 +33,25 @@
       <li>
         <a href="{% url 'dashboard' %}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
-          <span class="nav-label">Dashboard</span>
+          <span class="nav-label">Painel do Jogador</span>
         </a>
       </li>
       <li>
         <a href="{% url 'activities' %}" class="nav-item {% if active_page == 'activities' %}active{% endif %}">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
-          <span class="nav-label">Atividades</span>
+          <span class="nav-label">Missões (Quests)</span>
         </a>
       </li>
       <li>
         <a href="{% url 'documents' %}" class="nav-item {% if active_page == 'documents' %}active{% endif %}">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
-          <span class="nav-label">Documentos</span>
+          <span class="nav-label">Inventário (Docs)</span>
         </a>
       </li>
       <li>
         <a href="{% url 'achievements' %}" class="nav-item {% if active_page == 'achievements' %}active{% endif %}">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg></span>
-          <span class="nav-label">Conquistas</span>
+          <span class="nav-label">Medalhas (Conquistas)</span>
           {% if unlocked_count < achievement_total %}
           <span class="nav-badge">{{ unlocked_count }}/{{ achievement_total }}</span>
           {% endif %}
@@ -60,7 +60,7 @@
       <li>
         <a href="{% url 'history' %}" class="nav-item {% if active_page == 'history' %}active{% endif %}">
           <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-          <span class="nav-label">Histórico</span>
+          <span class="nav-label">Diário de Aventuras</span>
         </a>
       </li>
       <li>
@@ -73,13 +73,13 @@
 
     <div class="sidebar-footer">
       <div class="sidebar-total">
-        <span class="total-label">Total</span>
-        <span class="total-value">{{ total_hours|floatformat:1 }}h</span>
-        <span class="total-goal">/ {{ total_goal }}h</span>
+        <span class="total-label">XP Total</span>
+        <span class="total-value" style="color:var(--accent-3)">{{ profile.xp }}</span>
+        <span class="total-goal">XP</span>
       </div>
       <div class="sidebar-user">
         <div class="user-info">
-            <span class="user-name">{{ user.username }}</span>
+            <span class="user-name" style="font-weight:700">{{ user.username }}</span>
             <a href="{% url 'logout' %}" class="btn-logout" title="Sair">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
             </a>

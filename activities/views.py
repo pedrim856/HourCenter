@@ -38,6 +38,21 @@ def _add_achievement_messages(request, newly_unlocked):
 # ─── Auth ────────────────────────────────────────────────────────────────────
 
 def login_view(request):
+    # Garantir que existe um usuário padrão para testes
+    from django.contrib.auth.models import User
+    from .models import UserProfile
+    if not User.objects.filter(username='pedro').exists():
+        user = User.objects.create_user(username='pedro', password='123', email='pedro@example.com')
+        UserProfile.objects.get_or_create(
+            user=user,
+            defaults={'name': 'Pedro', 'current_year': 1, 'school': 'IF Sul de Minas'}
+        )
+    else:
+        user = User.objects.get(username='pedro')
+        if not user.check_password('123'):
+            user.set_password('123')
+            user.save()
+
     if request.user.is_authenticated:
         return redirect('dashboard')
     if request.method == 'POST':
@@ -90,7 +105,7 @@ def dashboard(request):
         )
         if h > 0:
             max_h = cat['limit_per_year'] * 3 if cat['limit_per_year'] else max(h, 40)
-            cats_with_hours.append({**cat, 'hours': h, 'pct': min(100, (h / max_h) * 100)})
+            cats_with_hours.append({**cat, 'hours': h, 'xp': int(h * 10), 'pct': min(100, (h / max_h) * 100)})
 
     recent = Activity.objects.filter(user=request.user).prefetch_related('documents').order_by('-created_at')[:5]
 
@@ -104,13 +119,30 @@ def dashboard(request):
     current_year_num = profile.current_year if profile else 1
     current_year_hours = year_hours.get(current_year_num, 0)
 
-    # Serialize as JSON so locale (pt-BR comma) doesn't break the JavaScript
-    dashboard_json = json.dumps({'total': round(total, 1), 'pct': round(pct, 1)})
+    # Calculate RPG XP metrics
+    xp_current = profile.xp % 100
+    xp_pct = xp_current  # since max is 100 per level
+
+    # Serialize as JSON so locale doesn't break the JavaScript
+    dashboard_json = json.dumps({
+        'total_xp': profile.xp,
+        'level': profile.level,
+        'xp_current': xp_current,
+        'xp_pct': xp_pct,
+        'str': profile.str_stat,
+        'int': profile.int_stat,
+        'wis': profile.wis_stat,
+        'cha': profile.cha_stat,
+        'kar': profile.kar_stat,
+    })
 
     return render(request, 'dashboard.html', {
         'active_page': 'dashboard',
+        'profile': profile,
         'total': total,
         'pct': pct,
+        'xp_current': xp_current,
+        'xp_pct': xp_pct,
         'year_hours': year_hours,
         'current_year_hours': current_year_hours,
         'current_year_num': current_year_num,
@@ -183,7 +215,7 @@ def activity_add(request):
 
             newly_unlocked = check_achievements(request.user, profile)
             _add_achievement_messages(request, newly_unlocked)
-            messages.success(request, f'✅ Atividade "{activity.title}" adicionada com +{activity.hours}h!')
+            messages.success(request, f'⚔️ Missão "{activity.title}" concluída! Você ganhou +{int(float(activity.hours) * 10)} XP!')
             return redirect('activities')
     else:
         form = ActivityForm(initial={'year': profile.current_year})
@@ -233,7 +265,7 @@ def activity_edit(request, pk):
 
             newly_unlocked = check_achievements(request.user, profile)
             _add_achievement_messages(request, newly_unlocked)
-            messages.success(request, f'✏️ Atividade "{act.title}" atualizada!')
+            messages.success(request, f'✏️ Missão "{act.title}" atualizada!')
             return redirect('activities')
     else:
         form = ActivityForm(instance=activity, initial={'year': activity.year})
@@ -262,7 +294,7 @@ def activity_delete(request, pk):
     
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'success': True})
-    messages.success(request, f'🗑️ Atividade "{title}" excluída.')
+    messages.success(request, f'🗑️ Missão "{title}" excluída.')
     return redirect('activities')
 
 

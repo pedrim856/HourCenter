@@ -4,13 +4,13 @@ from django.contrib.auth.models import User
 YEAR_CHOICES = [(1, '1° Ano'), (2, '2° Ano'), (3, '3° Ano')]
 
 CATEGORY_CHOICES = [
-    ('grupos-estudo',    'Grupos de Estudo'),
-    ('olimpiadas',       'Olimpíadas'),
-    ('eventos-palestras','Eventos e Palestras'),
-    ('cursos',           'Cursos e Capacitações'),
-    ('pesquisa',         'Pesquisa e Extensão'),
-    ('visitas',          'Visitas Técnicas'),
-    ('monitoria',        'Monitoria'),
+    ('esportes',         'Esportes e Atletismo'),
+    ('olimpiadas',       'Olimpíadas e Desafios'),
+    ('estudos',          'Cursos e Estudos Avançados'),
+    ('monitoria',        'Monitoria e Ensino'),
+    ('pesquisa',         'Pesquisa e Científica'),
+    ('artes',            'Artes, Cultura e Eventos'),
+    ('social',           'Ações Sociais e Grêmio'),
     ('competicoes',      'Competições Técnicas'),
 ]
 
@@ -20,7 +20,17 @@ class UserProfile(models.Model):
     name = models.CharField('Nome', max_length=100, default='Estudante')
     school = models.CharField('Escola', max_length=200, blank=True)
     current_year = models.IntegerField('Ano Atual', default=1, choices=YEAR_CHOICES)
-    conquest_mode = models.BooleanField('Modo Conquista', default=False)
+    conquest_mode = models.BooleanField('Modo Conquista', default=True)
+
+    # RPG System
+    level = models.IntegerField('Nível', default=1)
+    xp = models.IntegerField('XP Total', default=0)
+    str_stat = models.IntegerField('Força (STR)', default=0)
+    int_stat = models.IntegerField('Inteligência (INT)', default=0)
+    wis_stat = models.IntegerField('Sabedoria (WIS)', default=0)
+    cha_stat = models.IntegerField('Carisma (CHA)', default=0)
+    kar_stat = models.IntegerField('Karma (KAR)', default=0)
+    role = models.CharField('Classe', max_length=50, default='Novato')
 
     class Meta:
         verbose_name = 'Perfil'
@@ -53,6 +63,10 @@ class Activity(models.Model):
     def category_data(self):
         from .data import CATEGORY_MAP
         return CATEGORY_MAP.get(self.category, {'name': self.category, 'icon': '📌', 'color': '#6b7280'})
+
+    @property
+    def xp(self):
+        return int(float(self.hours) * 10)
 
     @property
     def doc_count(self):

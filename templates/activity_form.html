@@ -10,8 +10,8 @@
 
 <div class="page-header">
   <div>
-    <div class="page-title">{% if editing %}Editar Atividade{% else %}Nova Atividade{% endif %}</div>
-    <div class="page-subtitle">{% if editing %}Atualize os dados da atividade{% else %}Registre uma nova atividade complementar{% endif %}</div>
+    <div class="page-title">{% if editing %}Editar Quest{% else %}Registrar Nova Quest (Missão){% endif %}</div>
+    <div class="page-subtitle">{% if editing %}Atualize os dados da sua quest{% else %}Registre uma missão escolar para ganhar XP e evoluir seus atributos de personagem{% endif %}</div>
   </div>
   <a href="{% url 'activities' %}" class="btn btn-secondary">← Voltar</a>
 </div>
@@ -21,16 +21,16 @@
     {% csrf_token %}
 
     <div class="form-group">
-      <label class="form-label" for="id_title">Título da Atividade *</label>
+      <label class="form-label" for="id_title">Título da Quest *</label>
       <input class="form-input" type="text" name="title" id="id_title"
-        required placeholder="Ex: Grupo de estudo de Matemática"
+        required placeholder="Ex: Monitoria de Matemática, Competição de Robótica..."
         value="{{ form.title.value|default_if_none:'' }}" />
       {% if form.title.errors %}<div style="color:var(--danger);font-size:12px">{{ form.title.errors.0 }}</div>{% endif %}
     </div>
 
     <div class="form-row">
       <div class="form-group">
-        <label class="form-label" for="id_category">Categoria *</label>
+        <label class="form-label" for="id_category">Categoria & Atributo RPG *</label>
         <select class="form-select" name="category" id="id_category" required
           onchange="onCategoryChange(this.value)">
           <option value="">Selecione uma categoria...</option>
@@ -41,7 +41,7 @@
           </option>
           {% endfor %}
         </select>
-        <div class="form-hint" id="cat-desc"></div>
+        <div class="form-hint" id="cat-desc" style="color:var(--accent-3); font-weight:600; margin-top:4px;"></div>
         {% if form.category.errors %}<div style="color:var(--danger);font-size:12px">{{ form.category.errors.0 }}</div>{% endif %}
       </div>
 
@@ -63,42 +63,43 @@
           min="1" max="20" placeholder="Número de fases aprovadas"
           value="{{ form.phases.value|default_if_none:'' }}"
           oninput="updateOlympicHours()" />
-        <div class="form-hint">6 horas por fase aprovada</div>
-        <div id="olympic-preview" style="margin-top:8px;font-size:14px;color:var(--accent);font-weight:700"></div>
+        <div class="form-hint">6 horas (60 XP) por fase aprovada</div>
+        <div id="olympic-preview" style="margin-top:8px;font-size:14px;color:var(--accent-3);font-weight:700"></div>
       </div>
     </div>
 
     <!-- Hours + Date -->
     <div class="form-row" id="hours-group">
       <div class="form-group">
-        <label class="form-label" for="id_hours">Horas *</label>
+        <label class="form-label" for="id_hours">Horas (Duração) *</label>
         <input class="form-input" type="number" name="hours" id="id_hours"
-          step="0.5" min="0.5" placeholder="Ex: 4"
+          step="0.5" min="0.5" placeholder="Ex: 4 (Gerará +40 XP)"
           value="{{ form.hours.value|default_if_none:'' }}"
           oninput="checkLimitWarn()" />
+        <div class="form-hint">Cada 1 hora equivale a 10 XP e +1 ponto de atributo.</div>
         <div class="limit-warn" id="limit-warn">⚠️ Atenção: próximo do limite anual desta categoria</div>
         <div class="limit-exceeded" id="limit-exceeded">⛔ Limite anual da categoria excedido</div>
         {% if form.hours.errors %}<div style="color:var(--danger);font-size:12px">{{ form.hours.errors.0 }}</div>{% endif %}
       </div>
       <div class="form-group">
-        <label class="form-label" for="id_date">Data</label>
+        <label class="form-label" for="id_date">Data da Missão</label>
         <input class="form-input" type="date" name="date" id="id_date"
           value="{{ form.date.value|date:'Y-m-d'|default_if_none:'' }}" />
       </div>
     </div>
 
     <div class="form-group">
-      <label class="form-label" for="id_description">Descrição</label>
+      <label class="form-label" for="id_description">Relatório da Missão (Descrição)</label>
       <textarea class="form-textarea" name="description" id="id_description"
-        placeholder="Detalhes adicionais (opcional)">{{ form.description.value|default_if_none:'' }}</textarea>
+        placeholder="Descreva brevemente o que você realizou nesta quest...">{{ form.description.value|default_if_none:'' }}</textarea>
     </div>
 
     <!-- File upload -->
     <div class="form-group">
-      <label class="form-label">Documentos Comprobatórios</label>
+      <label class="form-label">Comprovantes da Quest (Evidência)</label>
       <div class="file-drop" id="file-drop">
-        <div class="file-drop-icon">📎</div>
-        <div class="file-drop-text">Clique ou arraste arquivos aqui</div>
+        <div class="file-drop-icon">🛡️</div>
+        <div class="file-drop-text">Clique ou arraste certificados ou relatórios aqui</div>
         <div class="file-drop-sub">PDF, imagens, Word, Excel — máx. 5MB por arquivo</div>
         <input type="file" name="files" id="id_files" multiple
           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
@@ -108,7 +109,7 @@
 
       {% if editing and activity.documents.all %}
       <div style="margin-top:12px">
-        <div class="form-hint" style="margin-bottom:8px">Documentos já anexados:</div>
+        <div class="form-hint" style="margin-bottom:8px">Evidências já anexadas:</div>
         {% for doc in activity.documents.all %}
         <div class="file-list-item" style="justify-content:space-between">
           <span>{{ doc.icon }}</span>
@@ -137,7 +138,7 @@
     <div class="form-actions">
       <a href="{% url 'activities' %}" class="btn btn-ghost">Cancelar</a>
       <button type="submit" class="btn btn-primary">
-        {% if editing %}Salvar Alterações{% else %}Adicionar Atividade{% endif %}
+        {% if editing %}Salvar Alterações{% else %}Registrar Quest{% endif %}
       </button>
     </div>
   </form>

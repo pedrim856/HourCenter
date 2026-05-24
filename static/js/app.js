@@ -71,22 +71,23 @@ function processDjangoMessages() {
   });
 }
 
-// ===== RING ANIMATION (dashboard) =====
-function animateRing() {
+// ===== XP BAR ANIMATION (dashboard) =====
+function animateXPBar() {
   const data = window.dashboardData;
   if (!data) return;
-  const r = 74, circ = 2 * Math.PI * r; // r matches SVG (180x180 viewBox, r=74)
-  const circle = document.getElementById('ring-circle');
-  const bar = document.getElementById('ring-bar');
-  const pctText = document.getElementById('ring-pct-text');
-  const hoursText = document.getElementById('ring-hours-text');
-  if (!circle) return;
-  setTimeout(() => {
-    circle.style.strokeDashoffset = circ - (data.pct / 100) * circ;
-    if (bar) bar.style.width = data.pct + '%';
-    if (pctText) pctText.textContent = data.pct.toFixed(1) + '%';
-    if (hoursText) hoursText.textContent = data.total.toFixed(1);
-  }, 100);
+  const mainXpBar = document.getElementById('main-xp-bar');
+  const pctText = document.getElementById('xp-pct-text');
+  const hoursText = document.getElementById('xp-hours-text');
+  
+  if (mainXpBar) {
+    setTimeout(() => {
+      const pct = data.xp_pct !== undefined ? data.xp_pct : data.pct;
+      const currentVal = data.xp_current !== undefined ? data.xp_current : data.total;
+      mainXpBar.style.width = pct + '%';
+      if (pctText) pctText.textContent = Math.round(pct) + '%';
+      if (hoursText) hoursText.textContent = Math.round(currentVal);
+    }, 100);
+  }
 }
 
 // ===== CONFETTI =====
@@ -240,7 +241,7 @@ function updateFileDisplay(files) {
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', () => {
   createParticles();
-  animateRing();
+  animateXPBar();
   processDjangoMessages();
   setupFileDrop();
 

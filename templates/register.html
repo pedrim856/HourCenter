@@ -59,12 +59,12 @@
 
 .auth-card {
     background: var(--bg-card);
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border);
     border-radius: 1.5rem;
     padding: 2.5rem;
     width: 100%;
     max-width: 460px; /* Slightly wider for registration */
-    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.05);
     animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -81,14 +81,14 @@
 .auth-logo {
     width: 60px;
     height: 60px;
-    background: var(--accent-gradient);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: white;
     border-radius: 1.2rem;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 1.5rem;
-    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 10px 20px var(--accent-glow);
 }
 
 .auth-logo svg {
@@ -99,7 +99,7 @@
 .auth-header h1 {
     font-size: 1.75rem;
     font-weight: 800;
-    color: var(--text-main);
+    color: var(--text-primary);
     margin-bottom: 0.5rem;
     letter-spacing: -0.025em;
 }
@@ -124,23 +124,23 @@
 .form-group label {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--text-main);
+    color: var(--text-primary);
 }
 
 .input-wrapper input {
     width: 100%;
     padding: 0.875rem 1rem;
     border-radius: 0.875rem;
-    border: 1px solid var(--border-color);
-    background: var(--bg-main);
-    color: var(--text-main);
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-primary);
     font-size: 1rem;
     transition: all 0.2s ease;
 }
 
 .input-wrapper input:focus {
-    border-color: var(--accent-primary);
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 4px var(--accent-glow-soft);
     outline: none;
 }
 
@@ -149,18 +149,18 @@
     padding: 0.875rem;
     border-radius: 0.875rem;
     border: none;
-    background: var(--accent-gradient);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: white;
     font-weight: 700;
     font-size: 1rem;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 4px 12px var(--accent-glow);
 }
 
 .btn-auth:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 8px 20px var(--accent-glow);
 }
 
 .auth-footer {
@@ -171,7 +171,7 @@
 }
 
 .auth-footer a {
-    color: var(--accent-primary);
+    color: var(--accent);
     font-weight: 600;
     text-decoration: none;
 }
